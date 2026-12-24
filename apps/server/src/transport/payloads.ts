@@ -52,7 +52,7 @@ export const parseFlag: (raw: unknown) => boolean = asBoolean;
 
 export const parsePlayerId: (raw: unknown) => string = asString;
 
-function parseProfileInput(raw: unknown): ProfileInput {
+export function parseProfileInput(raw: unknown): ProfileInput {
   const value = asRecord(raw);
   return {
     name: asString(value['name']),

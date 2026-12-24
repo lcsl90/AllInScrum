@@ -149,8 +149,13 @@ export class Session {
     return membershipOf(player);
   }
 
+  setProfile(playerId: string, profile: ProfileInput): void {
+    const player = this.requireMember(playerId);
+    this.players.set(playerId, { ...player, ...parseProfile(profile) });
+  }
+
   leave(playerId: string): void {
-    this.assertMember(playerId);
+    this.requireMember(playerId);
     this.vacateSeat(playerId);
   }
 
@@ -200,7 +205,7 @@ export class Session {
 
   /** Wer nur moderiert oder zuschaut, nimmt sich selbst aus der Schätzung – und kann jederzeit zurück. */
   setSpectating(playerId: string, spectating: boolean): void {
-    this.assertMember(playerId);
+    this.requireMember(playerId);
     if (spectating) this.spectators.add(playerId);
     else this.spectators.delete(playerId);
     if (this.round?.isVoting) this.round.ignore(playerId, spectating);
@@ -208,12 +213,12 @@ export class Session {
 
   /** Legt eine Karte ab; `null` nimmt die Karte zurück. */
   vote(playerId: string, card: Card | null): void {
-    this.assertMember(playerId);
+    this.requireMember(playerId);
     this.activeRound().vote(playerId, card);
   }
 
   setUncertain(playerId: string, uncertain: boolean): void {
-    this.assertMember(playerId);
+    this.requireMember(playerId);
     this.activeRound().setUncertain(playerId, uncertain);
   }
 
@@ -338,8 +343,10 @@ export class Session {
   }
 
   /** Für den Handelnden selbst: Ist er überhaupt am Tisch? */
-  private assertMember(playerId: string): void {
-    if (!this.players.has(playerId)) throw new DomainError('not-a-member');
+  private requireMember(playerId: string): Player {
+    const player = this.players.get(playerId);
+    if (!player) throw new DomainError('not-a-member');
+    return player;
   }
 
   /** Für den Betroffenen einer Admin-Aktion. */

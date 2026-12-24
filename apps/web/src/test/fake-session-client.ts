@@ -54,6 +54,7 @@ export class FakeSessionClient implements SessionClient {
   setUncertain = (...args: unknown[]) => this.record('setUncertain', args);
   ignorePlayer = (...args: unknown[]) => this.record('ignorePlayer', args);
   reveal = (...args: unknown[]) => this.record('reveal', args);
+  setProfile = (...args: unknown[]) => this.record('setProfile', args);
   setSpectating = (...args: unknown[]) => this.record('setSpectating', args);
   transferAdmin = (...args: unknown[]) => this.record('transferAdmin', args);
   removePlayer = (...args: unknown[]) => this.record('removePlayer', args);

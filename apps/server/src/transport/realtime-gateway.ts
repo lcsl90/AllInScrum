@@ -18,6 +18,7 @@ import {
   parseIgnoreRequest,
   parseJoinSessionRequest,
   parsePlayerId,
+  parseProfileInput,
   parseReferenceStory,
 } from './payloads.ts';
 
@@ -111,6 +112,10 @@ export function attachRealtimeGateway(
         const request = parseIgnoreRequest(raw);
         session.ignore(me, request.playerId, request.ignored);
       })(ack),
+    );
+
+    socket.on('player:profile', (raw, ack) =>
+      onMemberCommand((session, me) => session.setProfile(me, parseProfileInput(raw)))(ack),
     );
 
     socket.on('player:spectate', (raw, ack) =>

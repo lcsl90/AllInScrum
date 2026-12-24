@@ -47,6 +47,8 @@ export interface ClientToServerEvents {
   'round:uncertain': (uncertain: boolean, ack: AckCallback) => void;
   'round:ignore': (request: IgnorePlayerRequest, ack: AckCallback) => void;
   'round:reveal': (ack: AckCallback) => void;
+  /** Ändert nur das eigene Profil am Tisch, auch während einer laufenden Runde. */
+  'player:profile': (profile: ProfileInput, ack: AckCallback) => void;
   /** Sich selbst als Zuschauer aus der Schätzung nehmen (true) oder wieder einsteigen (false). */
   'player:spectate': (spectating: boolean, ack: AckCallback) => void;
   'admin:transfer': (playerId: string, ack: AckCallback) => void;

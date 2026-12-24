@@ -5,6 +5,7 @@ import type {
   CreateSessionRequest,
   JoinSessionRequest,
   Membership,
+  ProfileInput,
   ReferenceStory,
   ServerToClientEvents,
   SessionClosedReason,
@@ -25,6 +26,7 @@ export interface SessionClient {
   setUncertain(uncertain: boolean): Promise<Ack>;
   ignorePlayer(playerId: string, ignored: boolean): Promise<Ack>;
   reveal(): Promise<Ack>;
+  setProfile(profile: ProfileInput): Promise<Ack>;
   setSpectating(spectating: boolean): Promise<Ack>;
   transferAdmin(playerId: string): Promise<Ack>;
   removePlayer(playerId: string): Promise<Ack>;
@@ -72,6 +74,7 @@ export function createSessionClient(
     ignorePlayer: (playerId, ignored) =>
       request((s) => s.emitWithAck('round:ignore', { playerId, ignored })),
     reveal: () => request((s) => s.emitWithAck('round:reveal')),
+    setProfile: (profile) => request((s) => s.emitWithAck('player:profile', profile)),
     setSpectating: (spectating) => request((s) => s.emitWithAck('player:spectate', spectating)),
     transferAdmin: (playerId) => request((s) => s.emitWithAck('admin:transfer', playerId)),
     removePlayer: (playerId) => request((s) => s.emitWithAck('player:remove', playerId)),

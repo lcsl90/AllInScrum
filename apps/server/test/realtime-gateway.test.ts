@@ -115,6 +115,29 @@ describe('Realtime-Protokoll', () => {
       expect(afterReveal.result?.suggestedCard).toBe('5');
     });
 
+    it('zeigt allen den neuen Namen und das Foto und lässt die gelegte Karte verdeckt', async () => {
+      const { alice, bob, bobMembership } = await tableWithAliceAndBob();
+      await alice.emit('round:start');
+      await bob.emit('round:vote', '8');
+      const avatar = 'data:image/webp;base64,UklGRg==';
+
+      const response = await bob.emit('player:profile', { name: '  Robert  ', avatar });
+
+      expect(response).toEqual({ ok: true, data: null });
+
+      const other = await alice.viewWhere((v) => v.players[1]?.avatar === avatar);
+      expect(other).toMatchObject({
+        phase: 'voting',
+        round: 1,
+        players: [
+          { name: 'Alice', avatar: null },
+          { id: bobMembership.playerId, name: 'Robert', status: 'voted', card: null },
+        ],
+      });
+      const own = await bob.viewWhere((v) => v.players[1]?.avatar === avatar);
+      expect(own.players[1]?.card).toBe('8');
+    });
+
     it('zeigt allen, wenn jemand unsicher ist', async () => {
       const { alice, bob, bobMembership } = await tableWithAliceAndBob();
       await alice.emit('round:start');
@@ -163,6 +186,31 @@ describe('Realtime-Protokoll', () => {
 
       expect(await bob.emit('round:reveal')).toEqual({ ok: true, data: null });
       expect(await bob.emit('round:start')).toEqual({ ok: true, data: null });
+    });
+  });
+
+  describe('Profil ändern', () => {
+    it.each([
+      [{ name: '  ', avatar: null }, 'invalid-name'],
+      [{ name: 'Robert', avatar: 'https://example.com/bob.png' }, 'invalid-avatar'],
+      [{ name: 'Robert', avatar: 42 }, 'invalid-payload'],
+    ] as const)('lehnt %j ab und behält das bisherige Profil', async (input, error) => {
+      const { alice, bob } = await tableWithAliceAndBob();
+
+      expect(await bob.emitUntyped('player:profile', input)).toEqual({ ok: false, error });
+
+      await alice.emit('round:start');
+      const view = await alice.viewWhere((v) => v.phase === 'voting');
+      expect(view.players[1]).toMatchObject(profile('Bob'));
+    });
+
+    it('verlangt einen eigenen Platz am Tisch', async () => {
+      const guest = await server.connect();
+
+      expect(await guest.emit('player:profile', profile('Eve'))).toEqual({
+        ok: false,
+        error: 'not-a-member',
+      });
     });
   });
 

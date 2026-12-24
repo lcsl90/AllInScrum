@@ -52,6 +52,21 @@ describe('SessionClient gegen den echten Server', () => {
     expect(guestViews.at(-1)?.joinCode).toBe(created.data.joinCode);
   });
 
+  it('entfernt das eigene Foto am Tisch, ohne den Namen zu ändern', async () => {
+    const host = connectClient();
+    const views: SessionView[] = [];
+    host.onState((view) => views.push(view));
+    const avatar = 'data:image/webp;base64,UklGRg==';
+    await host.createSession({ sessionName: 'Sprint 42', profile: { name: 'Alice', avatar } });
+    await eventually(() => views.at(-1)?.players[0]?.avatar === avatar);
+
+    const response = await host.setProfile({ name: 'Alice', avatar: null });
+
+    expect(response).toEqual({ ok: true, data: null });
+    await eventually(() => views.at(-1)?.players[0]?.avatar === null);
+    expect(views.at(-1)?.players[0]?.name).toBe('Alice');
+  });
+
   it('nimmt sich als Zuschauer aus der Schätzung', async () => {
     const host = connectClient();
     const hostViews: SessionView[] = [];
