@@ -28,9 +28,10 @@ app.kubernetes.io/component: server
 {{- end }}
 
 {{- define "allinscrum.labels" -}}
+{{- $tag := .Values.image.tag | toString -}}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{ include "allinscrum.selectorLabels" . }}
-app.kubernetes.io/version: {{ .Values.image.tag | quote }}
+app.kubernetes.io/version: {{ ternary .Chart.AppVersion $tag (eq $tag "latest") | quote }}
 app.kubernetes.io/part-of: allinscrum
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}

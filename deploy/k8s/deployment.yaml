@@ -36,8 +36,8 @@ spec:
             claimName: allinscrum-data
       containers:
         - name: allinscrum
+          # Wie im Helm-Chart gilt die Standardregel des Clusters für den jeweiligen Image-Tag.
           image: allinscrum
-          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 41400

@@ -20,7 +20,7 @@ spec:
   template:
     metadata:
       labels:
-        {{- include "allinscrum.selectorLabels" . | nindent 8 }}
+        {{- include "allinscrum.labels" . | nindent 8 }}
       annotations:
         # Der Server liest seine Konfiguration nur beim Start – geänderte Werte starten den Pod neu.
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}

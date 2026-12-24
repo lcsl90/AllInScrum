@@ -137,6 +137,11 @@ Das Image baut die GitHub Action [`image.yml`](.github/workflows/image.yml) und 
 oder eine feste Version setzt man in `kustomization.yaml` unter `images`. Ist das Paket privat,
 braucht der Namespace ein `imagePullSecret`.
 
+Helm und Kustomize verwenden standardmäßig `latest`. Das Label `app.kubernetes.io/version`
+am Pod nennt die für das Release vorgesehene App-Version. Bei Kustomize steht sie in
+`kustomization.yaml` unter `labels`. Helm nutzt dafür die `appVersion` des Charts oder, wenn
+du einen anderen Image-Tag setzt, diesen Tag.
+
 ### Helm
 
 Dasselbe als Chart unter [`deploy/helm/allinscrum`](deploy/helm/allinscrum):

@@ -1,6 +1,6 @@
 {
   "name": "@allinscrum/protocol",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Gemeinsame Typen und Event-Namen für die Realtime-Kommunikation zwischen Server und Web.",
   "type": "module",

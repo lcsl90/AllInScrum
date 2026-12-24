@@ -14,6 +14,10 @@ labels:
       app.kubernetes.io/name: allinscrum
       app.kubernetes.io/part-of: allinscrum
     includeSelectors: true
+  # Die Version gehört an die Pods, aber nicht in den unveränderlichen Deployment-Selektor.
+  - pairs:
+      app.kubernetes.io/version: '0.2.0'
+    includeTemplates: true
 
 resources:
   - namespace.yaml
