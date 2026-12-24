@@ -2,7 +2,7 @@ import type { PlayerView } from '@allinscrum/protocol';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Avatar } from '../profile/Avatar.tsx';
-import { CrownIcon } from '../ui/icons.tsx';
+import { CrownIcon, PencilIcon } from '../ui/icons.tsx';
 import type { Point } from './seat-layout.ts';
 import styles from './Seat.module.css';
 
@@ -16,22 +16,29 @@ export interface SeatAction {
 interface SeatProps {
   readonly player: PlayerView;
   readonly position: Point;
-  readonly isYou: boolean;
+  /** Nur am eigenen Platz lässt sich das Profil bearbeiten. */
+  readonly onEditProfile?: () => void;
   /** Aktionen, die der Betrachter für diesen Spieler ausführen darf (nur für den Admin). */
   readonly actions?: readonly SeatAction[];
 }
 
 /** Ein Platz am Tischrand: Avatar, Name und Status des Spielers. */
-export function Seat({ player, position, isYou, actions = [] }: SeatProps) {
+export function Seat({ player, position, onEditProfile, actions = [] }: SeatProps) {
+  const isYou = Boolean(onEditProfile);
   const avatar = (
-    <div className={styles.avatar}>
+    <span className={styles.avatar}>
       <Avatar name={player.name} avatar={player.avatar} size={52} />
       {player.isAdmin && (
         <span className={styles.crown} role="img" aria-label="Admin">
           <CrownIcon size={14} />
         </span>
       )}
-    </div>
+      {isYou && (
+        <span className={styles.pencil}>
+          <PencilIcon size={13} />
+        </span>
+      )}
+    </span>
   );
 
   return (
@@ -46,7 +53,18 @@ export function Seat({ player, position, isYou, actions = [] }: SeatProps) {
       exit={{ opacity: 0, scale: 0.6 }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
     >
-      {actions.length > 0 ? (
+      {onEditProfile ? (
+        <button
+          type="button"
+          className={styles.menuButton}
+          aria-label="Profil bearbeiten"
+          title="Profil bearbeiten"
+          aria-haspopup="dialog"
+          onClick={onEditProfile}
+        >
+          {avatar}
+        </button>
+      ) : actions.length > 0 ? (
         <SeatMenu playerName={player.name} actions={actions}>
           {avatar}
         </SeatMenu>

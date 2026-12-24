@@ -2,6 +2,7 @@ import { type ChangeEvent, useId, useState } from 'react';
 import { CameraIcon } from '../ui/icons.tsx';
 import { Avatar } from './Avatar.tsx';
 import { avatarFromFile } from './avatar-image.ts';
+import type { StoredProfile } from './profile-cookie.ts';
 import { useProfile } from './ProfileContext.tsx';
 import styles from './ProfileEditor.module.css';
 
@@ -9,7 +10,16 @@ const MAX_NAME_LENGTH = 24;
 
 /** Name und Foto des Nutzers – beides wird sofort im Cookie gemerkt. */
 export function ProfileEditor() {
-  const { profile, updateProfile } = useProfile();
+  return <ProfileFields {...useProfile()} />;
+}
+
+interface ProfileFieldsProps {
+  readonly profile: StoredProfile;
+  readonly updateProfile: (changes: Partial<StoredProfile>) => void;
+  readonly onPhotoProcessing?: (processing: boolean) => void;
+}
+
+export function ProfileFields({ profile, updateProfile, onPhotoProcessing }: ProfileFieldsProps) {
   const nameId = useId();
   const photoId = useId();
 
@@ -19,9 +29,11 @@ export function ProfileEditor() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    onPhotoProcessing?.(true);
     const avatar = await avatarFromFile(file).catch(() => null);
     setPhotoFailed(avatar === null);
     if (avatar) updateProfile({ avatar });
+    onPhotoProcessing?.(false);
   }
 
   return (

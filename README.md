@@ -7,6 +7,9 @@ als einzelner Docker-Container.
 
 - **Sofort loslegen:** Name eingeben (optional ein Foto), Tisch eröffnen, Join-Code oder Link
   ans Team schicken. Name und Foto merkt sich der Browser in einem Cookie.
+- **Profil bearbeiten** – Klicke auf dein Bild oder deine Initialen am Tisch, um deinen Namen
+  zu ändern, ein Foto auszuwählen oder es zu entfernen. Nach dem Speichern sehen alle die
+  Änderung sofort. Die Runde läuft weiter und deine Schätzung bleibt unverändert.
 - **Unsichtbare Sessions:** Hinein kommt nur, wer den Code kennt. Wer zu viele falsche Codes
   probiert, wird für eine Minute gebremst.
 - **Verdeckt schätzen:** Karten bleiben bis zum Aufdecken geheim – der Server schickt fremde

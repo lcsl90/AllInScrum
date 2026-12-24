@@ -15,6 +15,7 @@
 
 .avatar {
   position: relative;
+  display: grid;
   transition: filter 0.4s;
 }
 
@@ -25,11 +26,9 @@
     0 0 24px rgb(232 184 79 / 0.45);
 }
 
-.crown {
+.crown,
+.pencil {
   position: absolute;
-  top: -10px;
-  left: 50%;
-  translate: -50% 0;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -38,6 +37,19 @@
   background: var(--color-accent);
   color: var(--color-accent-ink);
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+
+.crown {
+  top: -10px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.pencil {
+  right: -10px;
+  top: 50%;
+  translate: 0 -50%;
+  border: 2px solid var(--color-bg);
 }
 
 .name {

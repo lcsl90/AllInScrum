@@ -22,6 +22,42 @@ test.describe('Planning Poker am Tisch', () => {
     }
   });
 
+  test('Name und Foto ändern sich für alle, während die eigene Karte liegen bleibt', async ({
+    openTable,
+    joinTable,
+  }) => {
+    const alice = await openTable('Alice');
+    const bob = await joinTable(alice.joinCode, 'Bob');
+    await alice.page.getByRole('button', { name: 'Runde starten' }).click();
+    const card = bob.hand.getByRole('button', { name: 'Karte 5', exact: true });
+    await card.click();
+
+    const edit = bob.page.getByRole('button', { name: 'Profil bearbeiten' });
+    await expect(edit).toBeVisible();
+    await edit.click();
+    const dialog = bob.page.getByRole('dialog', { name: 'Profil bearbeiten' });
+    await dialog.getByLabel('Dein Name').fill('Robert');
+    await dialog.getByLabel('Foto hochladen').setInputFiles({
+      name: 'foto.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
+    await dialog.getByRole('button', { name: 'Speichern' }).click();
+
+    await expect(dialog).toBeHidden();
+    for (const { page } of [alice, bob]) {
+      await expect(page.getByRole('img', { name: 'Robert', exact: true })).toHaveAttribute(
+        'src',
+        /^data:image\//,
+      );
+    }
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    await expect(alice.page.getByRole('img', { name: 'Robert: verdeckte Karte' })).toBeVisible();
+  });
+
   test('ein Fragezeichen sehen alle sofort – Zahlen bleiben verdeckt', async ({
     openTable,
     joinTable,

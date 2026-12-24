@@ -1,5 +1,6 @@
 import type { PlayerView, SessionView } from '@allinscrum/protocol';
 import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { forgetMembership } from '../realtime/membership-store.ts';
 import { useSessionClient } from '../realtime/SessionClientContext.tsx';
@@ -9,6 +10,7 @@ import { CardHand } from './CardHand.tsx';
 import { CenterStage } from './CenterStage.tsx';
 import { JoinCodeBadge } from './JoinCodeBadge.tsx';
 import styles from './PokerTable.module.css';
+import { ProfileDialog } from './ProfileDialog.tsx';
 import { RoundHistory } from './RoundHistory.tsx';
 import { ReferenceStoryBox } from './ReferenceStoryBox.tsx';
 import { ScrumMentor } from './ScrumMentor.tsx';
@@ -27,6 +29,7 @@ interface PokerTableProps {
 
 export function PokerTable({ view, online }: PokerTableProps) {
   const commands = useTableCommands();
+  const [editingProfile, setEditingProfile] = useState(false);
   const viewerIndex = Math.max(
     0,
     view.players.findIndex((player) => player.id === view.youId),
@@ -58,7 +61,9 @@ export function PokerTable({ view, online }: PokerTableProps) {
                   key={player.id}
                   player={player}
                   position={layout[index]!.seat}
-                  isYou={player.id === view.youId}
+                  onEditProfile={
+                    player.id === view.youId ? () => setEditingProfile(true) : undefined
+                  }
                   actions={me?.isAdmin ? adminActionsFor(player, view, commands) : []}
                 />
               ))}
@@ -91,6 +96,9 @@ export function PokerTable({ view, online }: PokerTableProps) {
       </footer>
 
       <RoundHistory history={view.history} />
+      {editingProfile && me && (
+        <ProfileDialog player={me} online={online} onClose={() => setEditingProfile(false)} />
+      )}
     </div>
   );
 }

@@ -29,6 +29,11 @@
   transform: scale(1.1) rotate(-8deg);
 }
 
+.avatarSlot:has(input:focus-visible) .photoButton {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 3px;
+}
+
 .removePhoto {
   position: absolute;
   left: -4px;
@@ -45,6 +50,7 @@
 
 .field {
   flex: 1;
+  min-width: 0;
   display: grid;
   gap: 6px;
 }
@@ -59,6 +65,7 @@
 
 .input {
   width: 100%;
+  min-width: 0;
   padding: 12px 14px;
   border-radius: var(--radius);
   border: 1px solid var(--color-border);
